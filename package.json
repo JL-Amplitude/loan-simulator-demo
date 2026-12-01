@@ -1,0 +1,21 @@
+{
+  "name": "simulateur-immobilier-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=/loan-simulator-demo/",
+    "test": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "topup": "python3 scripts/donnees_demo.py topup",
+    "backfill": "python3 scripts/donnees_demo.py backfill",
+    "publish:build": "npm run build && node scripts/publier.mjs"
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "latest",
+    "@amplitude/plugin-session-replay-browser": "latest"
+  },
+  "devDependencies": {
+    "vite": "latest"
+  }
+}
