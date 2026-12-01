@@ -3,6 +3,7 @@
 Prototype inspire du parcours public Meilleurtaux. Environnement de demonstration independant, donnees et offres fictives. Aucun dossier n est transmis a une banque.
 
 - Site : https://jl-amplitude.github.io/loan-simulator-demo/
+- Tableau de bord : https://app.amplitude.com/analytics/loan-comparator-demo/dashboard/gtymp5zu
 - Organisation : 515346, loan-comparator-demo
 - Projet Analytics et Session Replay : 922911
 - AI Feedback : source `d2jZw4jPmfm0Ju3KmAfIo`
@@ -77,6 +78,8 @@ Ces relations sont programmees pour la demonstration. Elles ne sont ni des obser
 - Mobile / ordinateur : https://app.amplitude.com/analytics/loan-comparator-demo/chart/u2hntuw9
 - Diagnostic et Conversion Drivers : https://app.amplitude.com/analytics/loan-comparator-demo/chart/yui3b7ti
 - Erreurs par appareil : https://app.amplitude.com/analytics/loan-comparator-demo/chart/054qo5e7
+- Aide et conversion : https://app.amplitude.com/analytics/loan-comparator-demo/chart/c3z4zpx1
+- Erreurs et conversion : https://app.amplitude.com/analytics/loan-comparator-demo/chart/v6tk558j
 - AI Feedback : https://app.amplitude.com/ai-feedback/loan-comparator-demo/
 - Session Replay : https://app.amplitude.com/analytics/loan-comparator-demo/session-replay
 
@@ -92,9 +95,11 @@ Global Chat est le Global Agent natif dans Amplitude. Il n est pas un faux chatb
 
 > Resume les avis sur les revenus independants et le coemprunteur. Cite les avis sources et propose une hypothese de test, sans revendiquer de causalite.
 
+Les 422 avis ont ete acceptes par l API et verifies dans l onglet Feedback. La generation des insights est asynchrone ; la vue New Insights etait encore vide au moment de la verification initiale.
+
 ## Session Replay et bot
 
-Le plugin est ajoute avant l initialisation Analytics avec `sampleRate: 1`. Le SDK peut etre limite par la configuration distante, les quotas, les bloqueurs et le reseau. Les champs sont masques ; les interactions et les etats de l application restent observables.
+Le plugin est ajoute avant l initialisation Analytics avec `sampleRate: 1`. Le SDK peut etre limite par la configuration distante, les quotas, les bloqueurs et le reseau. Un replay du site GitHub Pages a ete ouvert et verifie dans le lecteur Amplitude. Les champs sont masques ; les interactions et les etats de l application restent observables.
 
 Parcours suggeres pour un bot futur :
 
