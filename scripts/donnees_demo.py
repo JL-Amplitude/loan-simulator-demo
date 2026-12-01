@@ -192,9 +192,40 @@ def upload(events,db):
         time.sleep(.15)
     return len(pending)
 
+def upload_feedback(rows, db):
+    import base64, getpass
+    db.execute('create table if not exists avis_envoyes (id text primary key)')
+    rows=[row for row in rows if not db.execute('select 1 from avis_envoyes where id=?',(row['id_avis'],)).fetchone()]
+    if not rows:return 0
+    secret=os.environ.get('AMPLITUDE_SECRET_KEY') or getpass.getpass('Cle secrete du projet Amplitude (saisie masquee, non sauvegardee) : ')
+    if not secret:raise RuntimeError('Cle secrete necessaire pour AI Feedback. Aucune avance du point de reprise.')
+    auth=base64.b64encode((API_KEY+':'+secret).encode()).decode()
+    source=os.environ.get('AMPLITUDE_FEEDBACK_SOURCE_ID','d2jZw4jPmfm0Ju3KmAfIo')
+    for pos in range(0,len(rows),50):
+        batch=rows[pos:pos+50]
+        items=[{'unique_id':r['id_avis'],'body':r['avis'],'author':'Emprunteur fictif','user_id':r['id_utilisateur'],'created_at':r['date'].replace('+00:00','Z'),'url':'https://jl-amplitude.github.io/loan-simulator-demo/#'+r['etape']} for r in batch]
+        payload=json.dumps({'source_id':source,'items':items}).encode()
+        for attempt in range(7):
+            try:
+                request=urllib.request.Request('https://amplitude.com/api/1/ai-feedback/ingest',data=payload,headers={'Content-Type':'application/json','Authorization':'Basic '+auth})
+                with urllib.request.urlopen(request,timeout=60) as response:result=json.load(response)
+                if result.get('failed',0) or result.get('ingested')!=len(batch):raise RuntimeError('Import AI Feedback incomplet: '+str(result))
+                break
+            except urllib.error.HTTPError as error:
+                body=error.read().decode()
+                if error.code not in (408,429,500,502,503,504):raise RuntimeError(f'AI Feedback refuse {error.code}: {body}') from error
+                if attempt==6:raise
+                time.sleep(min(2**attempt,30))
+            except (TimeoutError,urllib.error.URLError):
+                if attempt==6:raise
+                time.sleep(min(2**attempt,30))
+        db.executemany('insert or ignore into avis_envoyes values (?)',[(r['id_avis'],) for r in batch]);db.commit()
+        print(f'Avis acceptes : {min(pos+len(batch),len(rows))}/{len(rows)}',flush=True)
+    return len(rows)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=['backfill','topup','validate'])
+    parser.add_argument('mode',choices=['backfill','topup','validate','feedback'])
     parser.add_argument('--send',action='store_true',help='Envoyer a Amplitude. Sans cette option : generation locale uniquement.')
     parser.add_argument('--days',type=int,default=30)
     parser.add_argument('--until',help='Date ISO de fin exclusive, pour verification reproductible')
@@ -207,13 +238,23 @@ def main():
     except BlockingIOError:sys.exit('Une alimentation est deja en cours.')
     statefile=STORE/'etat.json'
     state=json.loads(statefile.read_text()) if statefile.exists() else {}
+    if args.mode=='feedback':
+        if not state:sys.exit('Aucun export initial disponible.')
+        with (Path(state['dernier_export'])/'avis_ia.csv').open() as f:rows=list(csv.DictReader(f))
+        if args.send:
+            db=sqlite3.connect(STORE/'envois.sqlite');upload_feedback(rows,db);db.close()
+        else:print(f'{len(rows)} avis disponibles. Ajoutez --send pour envoyer.')
+        return
     end=int((datetime.fromisoformat(args.until).astimezone(timezone.utc) if args.until else datetime.now(timezone.utc)).timestamp()*1000)
     if args.mode=='topup':
         if not state:sys.exit('Lancez d abord backfill --send pour initialiser le point de reprise.')
         if state['version']!=VERSION:sys.exit('Version du generateur differente du point de reprise.')
         start=state['fin_exclusive_ms']
     else:
-        start=state.get('debut_initial_ms',end-args.days*86400000)
+        anchor=STORE/'debut_initial.json'
+        initial=json.loads(anchor.read_text())['debut_ms'] if anchor.exists() else end-args.days*86400000
+        start=state.get('debut_initial_ms',initial)
+        if args.send and not anchor.exists():atomic_json(anchor,{'debut_ms':start})
     if start>=end:
         print('Aucune nouvelle periode a alimenter.');return
     events,feedback=generate(start,end);validate(events)
@@ -232,7 +273,7 @@ def main():
     print(json.dumps({k:v for k,v in stats.items() if not isinstance(v,dict)},indent=2),flush=True)
     if args.send:
         db=sqlite3.connect(STORE/'envois.sqlite');db.execute('create table if not exists envoyes (id text primary key)')
-        sent=upload(events,db);db.close()
+        sent=upload(events,db);upload_feedback(feedback,db);db.close()
         state={'version':VERSION,'projet':922911,'debut_initial_ms':state.get('debut_initial_ms',start),'fin_exclusive_ms':max(end,state.get('fin_exclusive_ms',0)),'dernier_export':str(folder),'derniere_execution':datetime.now(timezone.utc).isoformat()}
         atomic_json(statefile,state)
         print(f'Termine : {sent} evenements envoyes. Point de reprise mis a jour.')
