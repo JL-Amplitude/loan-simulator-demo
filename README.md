@@ -71,6 +71,7 @@ Ces relations sont programmees pour la demonstration. Elles ne sont ni des obser
 
 ## Analyses et demonstration
 
+- Parcours SPA : https://app.amplitude.com/analytics/loan-comparator-demo/chart/grtqp3ad
 - Funnel principal : https://app.amplitude.com/analytics/loan-comparator-demo/chart/by4js384
 - Profils professionnels : https://app.amplitude.com/analytics/loan-comparator-demo/chart/z1czfwqh
 - Mobile / ordinateur : https://app.amplitude.com/analytics/loan-comparator-demo/chart/u2hntuw9
@@ -78,6 +79,8 @@ Ces relations sont programmees pour la demonstration. Elles ne sont ni des obser
 - Erreurs par appareil : https://app.amplitude.com/analytics/loan-comparator-demo/chart/054qo5e7
 - AI Feedback : https://app.amplitude.com/ai-feedback/loan-comparator-demo/
 - Session Replay : https://app.amplitude.com/analytics/loan-comparator-demo/session-replay
+
+Limite verifiee dans cette organisation : le bouton natif Conversion Drivers ouvre une demande de mise a niveau du plan Starter. Les donnees et le funnel de diagnostic sont prets ; il faut activer les droits de demonstration correspondants. Des analyses comparant les comportements d aide et d erreur offrent un support de demonstration descriptif.
 
 Le funnel de diagnostic garde les proprietes constantes vides afin de faciliter l exploration des Conversion Drivers. Depuis une etape apres la premiere, ouvrir Microscope puis Explore Conversion Drivers. Examiner les evenements Aide consultee, Erreur de validation, Retour en arriere et Dossier sauvegarde entre le debut de la simulation et son calcul.
 
