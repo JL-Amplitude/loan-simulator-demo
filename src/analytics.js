@@ -1,5 +1,7 @@
 import * as amplitude from '@amplitude/analytics-browser';
 import { sessionReplayPlugin } from '@amplitude/plugin-session-replay-browser';
+// DemoBot uses the public browser SDK bridge for setUser and identify steps.
+window.amplitude = amplitude;
 export const API_KEY = '636dd17c9bca125fb4a095160ce53597';
 let ready = false;
 const queue = [];
